@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+transcripts/
+mcp-poe-tools/data/
