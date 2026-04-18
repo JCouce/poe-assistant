@@ -174,13 +174,16 @@ def lookup_poe_gem(name: str, level: int | None = None) -> str:
 
 
 @mcp.tool()
-def get_poe_leagues() -> str:
-    """Get current PoE 1 league names from GGG API.
+def get_current_league() -> str:
+    """Get the current PoE 1 challenge league name.
 
-    Returns challenge leagues (newest first) + permanent leagues.
+    Returns only the active challenge league (e.g. "Mirage").
+    This is the league all build videos and meta data refer to.
     """
     leagues = poe_leagues.get_poe1_leagues()
-    return json.dumps(leagues)
+    # First non-permanent league is the active challenge
+    challenge = [l for l in leagues if l not in ("Standard", "Hardcore")]
+    return challenge[0] if challenge else "Standard"
 
 
 # ── Entry point ──────────────────────────────────────────────────────
