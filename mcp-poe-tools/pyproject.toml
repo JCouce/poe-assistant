@@ -1,0 +1,14 @@
+[project]
+name = "mcp-poe-tools"
+version = "0.1.0"
+description = "MCP server exposing PoE data tools and YouTube transcript download"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=1.27",
+    "httpx>=0.28",
+    "yt-dlp>=2026.3.17",
+    "youtube-transcript-api>=1.2",
+]
+
+[tool.uv]
+package = false

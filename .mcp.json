@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "poe-tools": {
+      "command": "uv",
+      "args": ["--directory", "mcp-poe-tools", "run", "server.py"]
+    }
+  }
+}

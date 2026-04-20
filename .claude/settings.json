@@ -1,9 +1,1 @@
-{
-  "mcpServers": {
-    "poe-tools": {
-      "command": "/Users/javiercoucelanga/Documents/poe-assistant/mcp-poe-tools/.venv/bin/python",
-      "args": ["/Users/javiercoucelanga/Documents/poe-assistant/mcp-poe-tools/server.py"],
-      "cwd": "/Users/javiercoucelanga/Documents/poe-assistant/mcp-poe-tools"
-    }
-  }
-}
+{}
