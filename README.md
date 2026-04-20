@@ -2,10 +2,10 @@
 
 Personal Path of Exile assistant for Claude Code. Analyzes YouTube build videos using transcripts and live game data through a local MCP server.
 
-## Requisitos
+## Requirements
 
 - [Claude Code](https://claude.com/claude-code)
-- [uv](https://docs.astral.sh/uv/) (gestor de dependencias Python)
+- [uv](https://docs.astral.sh/uv/) (Python dependency manager)
 - Python 3.11+
 
 ## Setup
@@ -15,43 +15,43 @@ git clone <repo> poe-assistant
 cd poe-assistant
 ```
 
-No hace falta instalar dependencias manualmente. El servidor MCP está definido en `.mcp.json` con `uv --directory mcp-poe-tools run server.py`, y `uv` crea el venv y resuelve `pyproject.toml` + `uv.lock` la primera vez que se ejecuta.
+No need to install dependencies manually. The MCP server is defined in `.mcp.json` with `uv --directory mcp-poe-tools run server.py`, and `uv` creates the venv and resolves `pyproject.toml` + `uv.lock` on first run.
 
-## Uso
+## Usage
 
-Abre el proyecto con Claude Code:
+Open the project with Claude Code:
 
 ```bash
 claude
 ```
 
-Claude Code detecta `.mcp.json` y pide aprobación para el servidor `poe-tools` la primera vez. Tras aprobar, verifica con:
+Claude Code detects `.mcp.json` and prompts for approval of the `poe-tools` server the first time. After approving, verify with:
 
 ```
 /mcp
 ```
 
-Debe aparecer `poe-tools` conectado.
+`poe-tools` should appear as connected.
 
-## Tools disponibles (MCP `poe-tools`)
+## Available tools (MCP `poe-tools`)
 
-- `get_current_league` — liga de desafío activa en PoE 1.
-- `download_transcript` — descarga transcripción de YouTube y extrae links de pobb.in de la descripción.
-- `fetch_pob` — parsea un PoB (pobb.in, pastebin o código crudo) y devuelve build, skills, items, stats y config.
-- `fetch_poe_build_meta` — agregados de poe.ninja: supports más usados, items, etc.
-- `lookup_poe_gem` — datos exactos de una gem (niveles, mana cost, reservation).
+- `get_current_league` — active challenge league in PoE 1.
+- `download_transcript` — downloads a YouTube transcript and extracts pobb.in links from the description.
+- `fetch_pob` — parses a PoB (pobb.in, pastebin, or raw code) and returns build, skills, items, stats, and config.
+- `fetch_poe_build_meta` — poe.ninja aggregates: most-used supports, items, etc.
+- `lookup_poe_gem` — exact gem data (levels, mana cost, reservation).
 
-## Flujo típico
+## Typical flow
 
-1. Pegar URL de YouTube al chat.
-2. Claude descarga el transcript y, si la descripción trae pobb.in, lo parsea automáticamente.
-3. Analiza la build siguiendo la guía de `CLAUDE.md` (concepto central, skill + supports, auras, defensas, jewels, gear, ascendancy).
+1. Paste a YouTube URL into the chat.
+2. Claude downloads the transcript and, if the description contains a pobb.in link, parses it automatically.
+3. Analyzes the build following the guide in `CLAUDE.md` (core concept, main skill + supports, auras, defenses, jewels, gear, ascendancy).
 
-## Estructura
+## Structure
 
 ```
-mcp-poe-tools/      servidor MCP (Python + uv)
-transcripts/        transcripciones descargadas (gitignored)
-CLAUDE.md           instrucciones para Claude Code
-.mcp.json           definición del servidor MCP
+mcp-poe-tools/      MCP server (Python + uv)
+transcripts/        downloaded transcripts (gitignored)
+CLAUDE.md           instructions for Claude Code
+.mcp.json           MCP server definition
 ```
