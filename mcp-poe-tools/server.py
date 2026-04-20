@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
 
+_POBB_RE = re.compile(r"https?://(?:www\.)?pobb\.in/[A-Za-z0-9_-]+", re.IGNORECASE)
+
 # Ensure local modules are importable
 sys.path.insert(0, str(Path(__file__).parent))
 
+import pob  # noqa: E402
 import poe_leagues  # noqa: E402
 import poe_ninja_builds  # noqa: E402
 import poewiki  # noqa: E402
@@ -49,6 +53,19 @@ def download_transcript(
     filename = f"{result.metadata.youtube_id}.md"
     filepath = TRANSCRIPTS_DIR / filename
 
+    pob_links: list[str] = []
+    seen: set[str] = set()
+    for match in _POBB_RE.findall(result.metadata.description or ""):
+        if match not in seen:
+            seen.add(match)
+            pob_links.append(match)
+
+    pob_block = ""
+    if pob_links:
+        pob_block = "**PoB links:**\n" + "\n".join(
+            f"- {link}" for link in pob_links
+        ) + "\n\n"
+
     header = (
         f"# {result.metadata.title}\n"
         f"**Channel:** {result.metadata.channel}\n"
@@ -56,16 +73,23 @@ def download_transcript(
         f"**Duration:** {result.metadata.duration_s}s\n"
         f"**Language:** {result.language}\n"
         f"**URL:** {result.metadata.url}\n\n"
+        f"{pob_block}"
         f"---\n\n"
     )
     filepath.write_text(header + result.formatted, encoding="utf-8")
+
+    pob_summary = (
+        "PoB links found: " + ", ".join(pob_links) + "\n"
+        if pob_links else "PoB links found: none\n"
+    )
 
     return (
         f"Transcript saved to: {filepath}\n"
         f"Title: {result.metadata.title}\n"
         f"Channel: {result.metadata.channel}\n"
         f"Duration: {result.metadata.duration_s}s\n"
-        f"Language: {result.language}\n\n"
+        f"Language: {result.language}\n"
+        f"{pob_summary}\n"
         f"Use Read tool to read the file content."
     )
 
@@ -168,6 +192,42 @@ def lookup_poe_gem(name: str, level: int | None = None) -> str:
             "hint": "Try exact canonical name. Include ' Support' for support gems.",
         }, ensure_ascii=False)
     return json.dumps({"found": True, **payload}, ensure_ascii=False)
+
+
+# ── Path of Building ─────────────────────────────────────────────────
+
+
+@mcp.tool()
+def fetch_pob(source: str, section: str | None = None) -> str:
+    """Fetch and parse a Path of Building shared build.
+
+    Accepts a pobb.in URL, a pastebin.com URL, or a raw PoB code
+    (base64url + zlib of XML). Returns a markdown-rendered summary.
+
+    When the user provides a PoB, PREFER it over the transcript as
+    the canonical source of truth for gems, gear, and stats.
+
+    Args:
+        source: pobb.in URL, pastebin.com URL, or raw PoB code.
+        section: Optional filter. One of: build, skills, items, stats,
+            config. Omit for all sections.
+
+    Sections:
+        build   — class, ascendancy, level, bandit, pantheon, timeless notables
+        skills  — active SkillSet grouped by socket group; main skill marked
+        items   — active ItemSet: full gear with mods + jewels (not mapped to socket)
+        stats   — whitelisted stats: DPS, Life/ES/Mana, resists, suppress, EHP
+        config  — config Inputs used in the DPS/EHP calculation
+
+    NOT included: passive tree URL (opaque — direct the user to the PoB
+    link), UI panels (Calcs), Party, Import.
+    """
+    try:
+        return pob.fetch_pob(source, section=section)
+    except pob.PobError as exc:
+        return f"Error: {exc}"
+    except Exception as exc:  # pragma: no cover
+        return f"Error: {exc.__class__.__name__}: {exc}"
 
 
 # ── Leagues ──────────────────────────────────────────────────────────

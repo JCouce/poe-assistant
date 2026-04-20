@@ -5,10 +5,14 @@ Asistente personal de Path of Exile. Analiza videos de YouTube sobre PoE usando 
 ## Flujo de trabajo
 
 1. El usuario pega una URL de YouTube.
-2. Usa `download_transcript` para descargar la transcripción a `transcripts/`.
+2. Usa `download_transcript` para descargar la transcripción a `transcripts/`. La tool también extrae automáticamente los **links de pobb.in** de la descripción del video y los devuelve en el resultado.
 3. Lee el archivo generado con Read.
-4. Analiza el video siguiendo la **Guía de análisis de builds** (abajo).
-5. Responde preguntas usando el transcript + las tools de datos en vivo.
+4. **PoB**:
+   - Si `download_transcript` encontró links de pobb.in, úsalos directamente con `fetch_pob` (sin preguntar al usuario).
+   - Si no hay pobb.in en la descripción (ej. el creator usa maxroll.gg/poe/pob/ u otro), **pide explícitamente al usuario que te pegue el link de pobb.in** si quiere análisis con PoB. No intentes resolver otros formatos — solo aceptamos pobb.in, pastebin.com o código PoB crudo.
+   - Si el usuario aporta directamente un link/código de PoB, úsalo con `fetch_pob`. Ver sección **Path of Building** más abajo.
+5. Analiza el video siguiendo la **Guía de análisis de builds** (abajo).
+6. Responde preguntas usando el transcript + PoB (si lo hay) + las tools de datos en vivo.
 
 ## Reglas
 
@@ -26,6 +30,42 @@ YouTube corrompe nombres de PoE sistemáticamente:
 - "Viper Strike" en builds de Assassin → *Viper Strike of the Mamba* (transfigured)
 
 **NUNCA copies un nombre dudoso del transcript como canónico.** Usa `fetch_poe_build_meta` para contrastar con los nombres reales y `lookup_poe_gem` para datos exactos.
+
+---
+
+## Path of Building (PoB)
+
+El PoB es la fuente de verdad de una build: gems con nivel exacto, items con todos los mods, stats calculados (DPS, EHP, resistencias), bandit, pantheon y ascendancy. **Cuando el usuario aporta un link de PoB, úsalo como fuente principal; el transcript pasa a contexto secundario.**
+
+### Tool: `fetch_pob`
+
+```
+fetch_pob(source, section=None)
+  source  : URL de pobb.in, URL de pastebin.com, o código PoB crudo (base64url+zlib de XML)
+  section : None (todo) | "build" | "skills" | "items" | "stats" | "config"
+```
+
+### Qué devuelve
+
+- **build**: `className`, `ascendClassName`, `level`, `bandit`, `pantheon` (major/minor), notables del timeless jewel si hay.
+- **skills**: solo el `activeSkillSet`. Agrupa por socket group. Marca la skill principal (`main`). Cada gem con `name`, `level`, `quality`, `enabled`.
+- **items**: solo el `activeItemSet`. **Mods completos por defecto**, no resumidos.
+  - **Gear**: agrupado por slot (Weapon/Helmet/Body/Gloves/Boots/Amulet/Rings/Belt/Flasks).
+  - **Jewels**: listadas aparte, **sin mapear a socket del árbol**. El usuario ya sabe dónde va cada una.
+- **stats**: whitelist curada (~20). Incluir siempre: `TotalDPS`, `AverageDamage`, `Speed`, `CritChance`, `CritMultiplier`, `HitChance`, `Life`, `EnergyShield`, `Mana`, `ManaUnreserved`, `Armour`, `Evasion`, `SpellSuppressionChance`, `PhysicalDamageReduction`, `FireResist`/`ColdResist`/`LightningResist`/`ChaosResist`, `TotalEHP`. Ignorar los 70+ stats intermedios.
+- **config**: solo `Input` con valor ≠ default (power charges, frenzy charges, stance, enemy type, "killed recently", etc.) — crítico para auditar si el DPS asume condiciones poco realistas.
+
+### Qué NO devuelve
+
+- **Tree**: la URL del árbol pasivo es opaca (codifica nodeIds). No intentamos decodificarla. Si el usuario pregunta por nodos del árbol específicos, dirigirle a abrir la URL del PoB en pathofexile.com.
+- Secciones UI: `TreeView`, `Calcs` (paneles de PoB), `Party`, `Import`.
+
+### Reglas de uso
+
+- **Cuando hay conflicto transcript vs PoB, gana el PoB.** Ej: si el transcript dice "dual wand" y el PoB dice "wand+shield", el PoB manda.
+- **Contrasta siempre supports / gems** mencionados en el transcript con los reales del PoB antes de comentar.
+- **No cites stats del PoB sin citar el `config`** cuando afecten: "183M DPS con power+frenzy charges + killed recently ×10 + sand stance" es muy distinto de "183M DPS idle".
+- Si el PoB tiene múltiples `SkillSet` o `ItemSet`, usa el `active*` pero menciona que existen variantes (ej. "hay un ItemSet alternativo 'big ring'").
 
 ---
 
